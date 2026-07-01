@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GPX → Google My Maps / Maps</title>
+  <meta name="description" content="Convert a .gpx file into a Google My Maps KML export, plus Google Maps directions links. 100% client-side — your file never leaves your browser." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <h1>GPX <span class="arrow">→</span> Google</h1>
+      <p class="subtitle">
+        Turn a <code>.gpx</code> file into a <strong>Google My Maps</strong> KML you can save to your
+        Google account — and, optionally, into <strong>Google Maps directions</strong> links for navigation.
+        Everything runs in your browser; your file is never uploaded.
+      </p>
+    </header>
+
+    <section id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload a GPX file">
+      <svg class="upload-icon" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+        <polyline points="17 8 12 3 7 8"></polyline>
+        <line x1="12" y1="3" x2="12" y2="15"></line>
+      </svg>
+      <p class="dz-title">Drop a <code>.gpx</code> file here</p>
+      <p class="dz-sub">or <span class="linkish">browse your files</span></p>
+      <input id="file" type="file" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden />
+    </section>
+
+    <p id="error" class="error hidden"></p>
+
+    <div id="workspace" class="hidden">
+
+      <div class="file-info">
+        <span class="file-name-wrap"><span class="file-emoji">📄</span> <span id="fileName" class="file-name"></span></span>
+        <button id="clearBtn" class="btn btn-ghost" type="button">Clear</button>
+      </div>
+
+      <section id="stats" class="stats">
+        <div class="stat">
+          <span class="stat-value" id="statPoints">0</span>
+          <span class="stat-label">Route points</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="statDistance">0</span>
+          <span class="stat-label">Approx. distance</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="statWaypoints">0</span>
+          <span class="stat-label">Waypoints</span>
+        </div>
+        <div class="stat">
+          <span class="stat-value" id="statSegments">0</span>
+          <span class="stat-label">Segments</span>
+        </div>
+      </section>
+
+      <section class="card card--primary">
+        <div class="card-head">
+          <h2><span class="badge badge-primary">1</span> Save the route to Google My Maps</h2>
+          <p class="card-sub">Export a <code>.kml</code> file and import it into Google My Maps. This <em>permanently saves</em> the route to your Google account so you can view, share, and edit it anytime.</p>
+        </div>
+
+        <div class="options-row">
+          <label class="checkbox">
+            <input type="checkbox" id="optStartEnd" checked />
+            <span>Start &amp; end markers</span>
+          </label>
+          <label class="checkbox" id="wptWrap">
+            <input type="checkbox" id="optWaypoints" checked />
+            <span>Include waypoint (<code>wpt</code>) markers</span>
+          </label>
+        </div>
+
+        <button id="downloadKmlBtn" class="btn btn-primary btn-lg" type="button">
+          <span class="btn-icon">⬇</span> Download KML for Google My Maps
+        </button>
+
+        <div class="howto">
+          <p class="howto-title">How to save it in Google</p>
+          <ol>
+            <li>Download the KML file above.</li>
+            <li>Open <a href="https://www.google.com/mymaps" target="_blank" rel="noopener noreferrer">Google My Maps</a> and click <strong>Create a new map</strong>.</li>
+            <li>In the legend panel, choose <strong>Import</strong> and select the KML file.</li>
+            <li>The route is now a saved custom map in your Google account.</li>
+          </ol>
+        </div>
+      </section>
+
+      <details class="card card--secondary" id="directionsCard">
+        <summary class="card-head card-head--summary">
+          <h2><span class="badge badge-secondary">2</span> Google Maps directions links <span class="summary-hint">(for navigation)</span></h2>
+        </summary>
+
+        <p class="explainer">
+          <strong>Difference:</strong> My Maps/KML <em>saves &amp; displays</em> your exact route.
+          Directions links send the coordinates to Google Maps turn-by-turn <em>navigation</em> — and because
+          Google caps each directions URL to ~10 waypoints, long routes are split into multiple links you open in order.
+        </p>
+
+        <div class="option-group">
+          <span class="option-label">Travel mode</span>
+          <div class="segmented" role="radiogroup" aria-label="Travel mode">
+            <input type="radio" name="travelmode" id="tm-driving" value="driving" checked />
+            <label for="tm-driving">🚗 Driving</label>
+            <input type="radio" name="travelmode" id="tm-walking" value="walking" />
+            <label for="tm-walking">🚶 Walking</label>
+            <input type="radio" name="travelmode" id="tm-bicycling" value="bicycling" />
+            <label for="tm-bicycling">🚴 Bicycling</label>
+          </div>
+        </div>
+
+        <div class="option-group">
+          <label class="checkbox" id="dirWptWrap">
+            <input type="checkbox" id="optDirWaypoints" />
+            <span>Append waypoints (<code>wpt</code>) as extra stops</span>
+          </label>
+        </div>
+
+        <div id="dirContent" class="hidden">
+          <div class="results-head">
+            <h3 id="linksTitle">Generated links</h3>
+            <button id="copyAllBtn" class="btn btn-secondary" type="button">Copy all</button>
+          </div>
+          <p class="hint" id="splitHint"></p>
+          <ul id="linkList" class="link-list"></ul>
+        </div>
+        <p class="hint hidden" id="dirEmpty"></p>
+      </details>
+
+    </div>
+
+    <footer class="footer">
+      <p>🔒 Private by design — no uploads, no tracking, no backend, no API key. Your GPX file is processed entirely in your browser.</p>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
