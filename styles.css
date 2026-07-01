@@ -234,6 +234,9 @@ details:not([open]) .card-head--summary h2::after { transform: rotate(-90deg); }
 .howto ol { margin: 0; padding-left: 1.2rem; color: #374151; font-size: 0.86rem; }
 .howto ol li { margin: 0.2rem 0; }
 .howto a { color: var(--primary); font-weight: 600; }
+.howto-note { margin: 0.6rem 0 0; font-size: 0.82rem; color: var(--muted); }
+.howto-alt { margin: 0.55rem 0 0; font-size: 0.82rem; color: var(--muted); border-top: 1px dashed #d6e6fd; padding-top: 0.55rem; }
+.howto-alt strong { color: var(--text); }
 
 .explainer {
   margin: 0.6rem 0 0.4rem;

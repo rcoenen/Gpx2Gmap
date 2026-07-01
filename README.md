@@ -36,10 +36,13 @@ Route points, approximate distance (haversine, km + miles), waypoint count, and 
 
 1. Open the app.
 2. Drag & drop (or browse for) a `.gpx` file.
-3. **Primary — save the route to Google:**
+3. **Primary — save the route to Google My Maps:**
    - Click **Download KML for Google My Maps**.
-   - Open [Google My Maps](https://www.google.com/mymaps) → **Create a new map** → **Import** → select the KML.
+   - Open [Google My Maps](https://www.google.com/maps/d/) → **Create a new map**.
+   - In the left legend click **Add layer**, then **under that layer** click **Import** → select the KML.
    - The route is now saved as a custom map in your Google account.
+   - *No Import button?* It only appears **under a layer inside an open map**, not on the My Maps home screen.
+   - *Fallback:* [Google Earth (web)](https://earth.google.com/) also imports this KML (Menu → Open → Import KML) and saves to your Google account / Drive.
 4. **Optional — navigation links:** expand the *Google Maps directions* section, choose a travel mode, and open/copy the generated links in order.
 
 ---
@@ -91,8 +94,10 @@ README.md       # this file
 
 ## Notes & limits
 - KML coordinates are written as `longitude,latitude,elevation` per the KML spec (note: GPX is `lat,lon`, KML is `lon,lat` — the app handles the swap).
+- **Google My Maps compatibility:** My Maps silently drops `<MultiGeometry>`, `<Folder>`, and HTML/JavaScript info balloons, so the generated KML **avoids all of them**. Each route segment is its own `<Placemark>` with a single `<LineString>`; markers are simple `<Point>` placemarks. (Sources: [My Maps import help](https://support.google.com/mymaps/answer/3024836).)
 - Coordinates are rounded to 6 decimals (~0.1 m), matching typical GPX precision and keeping URLs short.
 - GPX files using XML namespaces are handled (matching is done by local element name).
+- My Maps caps a KML/KMZ import at ~5 MB and 2,000 rows; very long GPX files may need simplifying first.
 
 ## License
 MIT — do whatever you like.

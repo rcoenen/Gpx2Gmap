@@ -11,3 +11,4 @@ Thumbs.db
 
 # Deps (if added later)
 node_modules/
+.vercel

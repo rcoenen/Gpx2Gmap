@@ -202,20 +202,18 @@
     L.push('<Style id="endStyle"><IconStyle><color>FF0A42E0</color><scale>1.15</scale></IconStyle><LabelStyle><scale>0.85</scale></LabelStyle></Style>');
     L.push('<Style id="wptStyle"><IconStyle><color>FFE8731A</color></IconStyle><LabelStyle><scale>0.8</scale></LabelStyle></Style>');
 
-    if (flat.length >= 2) {
+    const routeSegs = segments.filter((seg) => seg.length >= 2);
+    const multi = routeSegs.length > 1;
+    routeSegs.forEach((seg, idx) => {
+      const segName = multi ? `${routeName} (part ${idx + 1})` : routeName;
       L.push("<Placemark>");
-      L.push(`<name>${kmlEscape(routeName)}</name>`);
+      L.push(`<name>${kmlEscape(segName)}</name>`);
       L.push("<styleUrl>#routeStyle</styleUrl>");
-      L.push("<MultiGeometry>");
-      segments.forEach((seg) => {
-        if (seg.length < 2) return;
-        L.push('<LineString><tessellate>1</tessellate><coordinates>');
-        L.push(seg.map(kmlCoord).join(" "));
-        L.push("</coordinates></LineString>");
-      });
-      L.push("</MultiGeometry>");
+      L.push('<LineString><tessellate>1</tessellate><coordinates>');
+      L.push(seg.map(kmlCoord).join(" "));
+      L.push("</coordinates></LineString>");
       L.push("</Placemark>");
-    }
+    });
 
     if (opts.includeStartEnd && flat.length >= 2) {
       const start = flat[0];
