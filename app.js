@@ -1,8 +1,6 @@
 (() => {
   "use strict";
 
-  const MAX_WAYPOINTS_PER_LINK = 10;
-
   const $ = (id) => document.getElementById(id);
   const dropzone = $("dropzone");
   const fileInput = $("file");
@@ -21,6 +19,7 @@
   const statWaypoints = $("statWaypoints");
   const statSegments = $("statSegments");
 
+  const mobileBrowser = $("mobileBrowser");
   const optDirWaypoints = $("optDirWaypoints");
   const dirWptWrap = $("dirWptWrap");
   const dirContent = $("dirContent");
@@ -147,10 +146,9 @@
     return url;
   }
 
-  function buildLinks(points, travelmode) {
+  function buildLinks(points, travelmode, maxWp) {
     const links = [];
     if (points.length < 2) return links;
-    const maxWp = MAX_WAYPOINTS_PER_LINK;
     let i = 0;
     while (i < points.length - 1) {
       const origin = points[i];
@@ -297,7 +295,8 @@
     dirEmpty.classList.add("hidden");
 
     const travelmode = document.querySelector('input[name="travelmode"]:checked').value;
-    const links = buildLinks(points, travelmode);
+    const maxWp = mobileBrowser.checked ? 3 : 9;
+    const links = buildLinks(points, travelmode, maxWp);
 
     const frag = document.createDocumentFragment();
     links.forEach((link, idx) => {
@@ -341,7 +340,7 @@
     linkList.appendChild(frag);
 
     if (links.length > 1) {
-      splitHint.textContent = `This route has ${points.length.toLocaleString()} points. Google Maps allows up to ${MAX_WAYPOINTS_PER_LINK} waypoints per directions link, so it was split into ${links.length} consecutive links. Open them in order to follow the full route.`;
+      splitHint.textContent = `This route has ${points.length.toLocaleString()} points. Each link includes up to ${maxWp} intermediate stops, so it was split into ${links.length} consecutive links. Open them in order to follow the full route.`;
       splitHint.classList.remove("hidden");
     } else {
       splitHint.textContent = "";
@@ -487,6 +486,7 @@
   document.querySelectorAll('input[name="travelmode"]').forEach((r) =>
     r.addEventListener("change", renderDirections)
   );
+  mobileBrowser.addEventListener("change", renderDirections);
   optDirWaypoints.addEventListener("change", renderDirections);
 
   copyAllBtn.addEventListener("click", () => {

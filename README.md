@@ -23,7 +23,7 @@ Everything runs **100% client-side**. There is no backend, no upload, no trackin
 ### Google Maps directions links (navigation)
 - Builds `https://www.google.com/maps/dir/?api=1&origin=…&destination=…&waypoints=…&travelmode=…` URLs.
 - Choose travel mode: **driving / walking / bicycling**.
-- Google Maps limits each directions URL to ~10 waypoints, so long routes are **automatically split** into consecutive, end-to-end links.
+- Long routes are **automatically split** into consecutive links with up to 9 intermediate stops each. Select the mobile browser option for up to 3 stops if a recipient might open the link in a phone browser instead of the Maps app. The [Maps URLs limits](https://developers.google.com/maps/documentation/urls/get-started#directions-action) depend on where the link opens. Some products ignore waypoints.
 - Per-link **Open** and **Copy** buttons, plus **Copy all**.
 - Optional: append GPX waypoints (`wpt`) as extra stops.
 
@@ -53,7 +53,7 @@ Route points, approximate distance (haversine, km + miles), waypoint count, and 
 |---|---|---|
 | Purpose | **Save & view** the exact recorded route | **Navigate** turn-by-turn |
 | Saved to your account | ✅ Yes | ❌ No |
-| Waypoint limit | None (full path) | ~10 waypoints per link |
+| Waypoint limit | None (full path) | 3 in mobile browsers, 9 otherwise (excluding endpoints) |
 
 ---
 

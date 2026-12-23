@@ -98,8 +98,8 @@
 
         <p class="explainer">
           <strong>Difference:</strong> My Maps/KML <em>saves &amp; displays</em> your exact route.
-          Directions links send the coordinates to Google Maps turn-by-turn <em>navigation</em> — and because
-          Google caps each directions URL to ~10 waypoints, long routes are split into multiple links you open in order.
+          Directions links send the coordinates to Google Maps turn-by-turn <em>navigation</em>.
+          For the Maps app or desktop, each link includes up to 9 intermediate stops. Open the links in order.
         </p>
 
         <div class="option-group">
@@ -112,6 +112,13 @@
             <input type="radio" name="travelmode" id="tm-bicycling" value="bicycling" />
             <label for="tm-bicycling">🚴 Bicycling</label>
           </div>
+        </div>
+
+        <div class="option-group">
+          <label class="checkbox">
+            <input type="checkbox" id="mobileBrowser" />
+            <span>Opening in a mobile browser? Limit each link to 3 intermediate stops</span>
+          </label>
         </div>
 
         <div class="option-group">
